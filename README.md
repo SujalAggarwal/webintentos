@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WebIntentOS
 
-## Getting Started
+**WebIntentOS** is an intent-native operations & commerce web application built with Next.js (App Router), TypeScript, Tailwind CSS, Zustand, SQLite + Prisma, and Zod.
 
-First, run the development server:
+Unlike a chatbot overlay, the intent engine invokes the **exact same typed application actions and `/lib/services/*` functions** as the manual UI, visibly mutating real app state (navigation, filters, product selections, diagnostic views, and reports) with permission enforcement, postcondition verification, failure recovery, and a SHA-256 hash-chained audit trail.
+
+## Quick Start
 
 ```bash
+npm install --legacy-peer-deps
+cp .env.example .env
+npx prisma db push
+npx prisma generate
+npm run demo:reset
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` and press **`Ctrl+K`** (or click **Run Goal**) to launch the Intent Command Bar.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo Scenarios
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Context-Aware Product Comparison:** Select 3 products on `/products`, press `Ctrl+K`, and run `"Compare these three"` → skips redundant selection, compares products, and opens `/compare`.
+2. **Multi-Step Payment Diagnosis:** Run `"Find why payment P-1042 failed"` → searches failed payments, inspects `#P-1042` (`INSUFFICIENT_FUNDS`), displays diagnosis summary, and opens `/payments/P-1042`.
+3. **Report Generation & Export:** Run `"Prepare a report using last month's data"` → resolves last month's range, builds the report, and prepares CSV export on `/reports`.
+4. **RBAC & Partial Execution:** Switch **Demo Role** to `Viewer` and run Scenario 3 → executes navigation, blocks `reports.build`/`reports.export` with `"Why was this blocked?"` and `"Request admin approval"`.
+5. **Clarification & Admin-Only Retry:** Run `"Retry the failed payments"` → triggers quick-reply clarification; blocked for `Analyst`, succeeds for `Admin`.
+6. **Fault Injection & Audit Integrity:** Enable **Fault Sim** in the header (Step 2 transient timeout), run Scenario 2 → retries with backoff, recovers, and records a verifiable SHA-256 hash chain on `/audit`.
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — Start development server
+- `npm run build` — Build production bundle
+- `npm run start` — Start production server
+- `npm test` — Run all 9 test suites (`tsx --test`)
+- `npm run lint` — Run ESLint
+- `npm run demo:reset` — Reset and re-seed SQLite demo data

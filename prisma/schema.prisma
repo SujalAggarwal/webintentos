@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String     @id @default(cuid())
+  name       String
+  email      String     @unique
+  role       String     @default("viewer") // viewer | analyst | admin
+  department String     @default("Operations")
+  createdAt  DateTime   @default(now())
+  orders     Order[]
+  reports    Report[]
+  auditLogs  AuditLog[]
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  sku            String   @unique
+  name           String
+  category       String
+  price          Float
+  rating         Float
+  stock          Int
+  status         String   @default("active") // active | low_stock | discontinued
+  tier           String   @default("standard") // starter | standard | enterprise
+  warrantyMonths Int      @default(12)
+  description    String
+  specsJson      String   // JSON object of technical specs for side-by-side comparison
+  createdAt      DateTime @default(now())
+  orders         Order[]
+}
+
+model Order {
+  id          String    @id @default(cuid())
+  orderNumber String    @unique
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id])
+  quantity    Int
+  totalAmount Float
+  status      String    // pending | completed | cancelled | refunded
+  region      String    // NA | EMEA | APAC | LATAM
+  createdAt   DateTime  @default(now())
+  payments    Payment[]
+}
+
+model Payment {
+  id            String    @id @default(cuid())
+  paymentCode   String    @unique // e.g., P-1042
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id])
+  amount        Float
+  currency      String    @default("USD")
+  method        String    // card | wire | ach | wallet
+  status        String    // succeeded | failed | pending | refunded
+  failureCode   String?
+  failureReason String?
+  gateway       String    @default("StripeCore")
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+model Report {
+  id             String   @id @default(cuid())
+  title          String
+  type           String   // revenue_summary | payment_failures | product_performance | order_volume
+  dateRangeStart DateTime
+  dateRangeEnd   DateTime
+  filtersJson    String   @default("{}")
+  summaryJson    String   // KPI metrics + tabular rows
+  createdById    String
+  createdBy      User     @relation(fields: [createdById], references: [id])
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id                     String   @id @default(cuid())
+  sequence               Int      @default(0)
+  actorId                String?
+  actor                  User?    @relation(fields: [actorId], references: [id])
+  actorRole              String
+  source                 String   @default("manual_ui") // manual_ui | intent_engine | system
+  action                 String
+  resourceType           String
+  resourceId             String?
+  status                 String   @default("success") // success | denied | failed | unverified | rolled_back
+  detailsJson            String   @default("{}")
+  rawInput               String?
+  intentJSON             String?
+  planJSON               String?
+  stepId                 String?
+  actionId               String?
+  inputJson              String?
+  permissionDecisionJson String?
+  stateBeforeHash        String?
+  stateAfterHash         String?
+  error                  String?
+  durationMs             Int?
+  workflowRunId          String?
+  previousHash           String   @default("GENESIS")
+  entryHash              String   @default("")
+  createdAt              DateTime @default(now())
+}
